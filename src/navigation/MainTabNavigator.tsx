@@ -10,9 +10,10 @@ import { HomeScreen } from '../screens/home';
 import { SearchScreen } from '../screens/search';
 import { NotificationsScreen } from '../screens/notifications';
 import { ProfileScreen } from '../screens/profile';
-import { SettingsScreen } from '../screens/settings';
+import { CartScreen } from '../screens/cart';
+import { useAppSelector } from '../store/hooks';
 
-type TabName = 'Home' | 'Search' | 'Notifications' | 'Profile' | 'Settings';
+type TabName = 'Home' | 'Search' | 'Notifications' | 'Profile' | 'Cart';
 
 interface MainTabNavigatorProps {
   onLogout?: () => void;
@@ -20,13 +21,14 @@ interface MainTabNavigatorProps {
 
 export const MainTabNavigator: React.FC<MainTabNavigatorProps> = ({ onLogout }) => {
   const [activeTab, setActiveTab] = useState<TabName>('Home');
+  const { totalItems } = useAppSelector(state => state.cart);
 
   const tabs = [
     { name: 'Home' as TabName, icon: '🏠', label: 'Home' },
     { name: 'Search' as TabName, icon: '🔍', label: 'Search' },
     { name: 'Notifications' as TabName, icon: '🔔', label: 'Notifications' },
     { name: 'Profile' as TabName, icon: '👤', label: 'Profile' },
-    { name: 'Settings' as TabName, icon: '⚙️', label: 'Settings' },
+    { name: 'Cart' as TabName, icon: '🛒', label: 'Cart', badge: totalItems },
   ];
 
   const renderScreen = () => {
@@ -39,8 +41,8 @@ export const MainTabNavigator: React.FC<MainTabNavigatorProps> = ({ onLogout }) 
         return <NotificationsScreen />;
       case 'Profile':
         return <ProfileScreen onLogout={onLogout} />;
-      case 'Settings':
-        return <SettingsScreen />;
+      case 'Cart':
+        return <CartScreen />;
       default:
         return <HomeScreen />;
     }
@@ -62,14 +64,23 @@ export const MainTabNavigator: React.FC<MainTabNavigatorProps> = ({ onLogout }) 
             onPress={() => setActiveTab(tab.name)}
             activeOpacity={0.7}
           >
-            <Text
-              style={[
-                styles.tabIcon,
-                activeTab === tab.name && styles.activeTabIcon,
-              ]}
-            >
-              {tab.icon}
-            </Text>
+            <View style={styles.tabIconContainer}>
+              <Text
+                style={[
+                  styles.tabIcon,
+                  activeTab === tab.name && styles.activeTabIcon,
+                ]}
+              >
+                {tab.icon}
+              </Text>
+              {tab.badge && tab.badge > 0 && (
+                <View style={styles.badge}>
+                  <Text style={styles.badgeText}>
+                    {tab.badge > 99 ? '99+' : tab.badge}
+                  </Text>
+                </View>
+              )}
+            </View>
             <Text
               style={[
                 styles.tabLabel,
@@ -120,13 +131,34 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginHorizontal: 2,
   },
+  tabIconContainer: {
+    position: 'relative',
+    marginBottom: 4,
+  },
   tabIcon: {
     fontSize: 20,
-    marginBottom: 4,
     color: '#8E8E93',
   },
   activeTabIcon: {
     color: '#007AFF',
+  },
+  badge: {
+    position: 'absolute',
+    top: -8,
+    right: -8,
+    backgroundColor: '#FF3B30',
+    borderRadius: 10,
+    minWidth: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  badgeText: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    color: '#fff',
+    textAlign: 'center',
   },
   tabLabel: {
     fontSize: 10,
